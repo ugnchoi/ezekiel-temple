@@ -2,6 +2,7 @@ import {
   Compass,
   Download,
   Footprints,
+  Headphones,
   Layers,
   PanelRightClose,
   PanelRightOpen,
@@ -39,6 +40,9 @@ export function TopBar() {
   const requestExportGlb = useTempleStore((s) => s.requestExportGlb);
   const exportStatus = useTempleStore((s) => s.exportStatus);
   const resetCamera = useTempleStore((s) => s.resetCamera);
+  const tourActive = useTempleStore((s) => s.tourActive);
+  const startTour = useTempleStore((s) => s.startTour);
+  const stopTour = useTempleStore((s) => s.stopTour);
 
   const cubitMeters = CUBIT_STANDARDS[cubitStandard].meters;
   const totalCubits = enclosureMode === 'dual-scale-500-reeds' ? 3000 : 500;
@@ -104,6 +108,20 @@ export function TopBar() {
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
       </div>
+
+      {/* Audio-Assisted Guided Tour Trigger */}
+      <button
+        type="button"
+        onClick={() => (tourActive ? stopTour() : startTour(0))}
+        className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
+          tourActive
+            ? 'border-[#c89d54] bg-[#c89d54] text-[#14171b]'
+            : 'border-[#c89d54]/45 bg-[#c89d54]/12 text-[#f7d58b] hover:bg-[#c89d54]/22'
+        }`}
+      >
+        <Headphones className="h-3.5 w-3.5" />
+        <span>{lang === 'ko' ? '음성 투어' : 'Audio Tour'}</span>
+      </button>
 
       {/* Inspection Tool Toggles + Export + Language */}
       <div className="flex flex-wrap items-center gap-1.5">

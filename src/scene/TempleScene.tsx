@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { getSurfaceHeightAt } from '../spec/templeSpec';
 import { CUBIT_STANDARDS } from '../spec/units';
 import { useTempleStore } from '../store/useTempleStore';
+import { TOUR_STOPS } from '../tour/tourStops';
 import { TempleRoot } from './TempleRoot';
 
 function SunAndSky() {
@@ -66,10 +67,20 @@ function CameraDirector() {
   const enclosureMode = useTempleStore((s) => s.enclosureMode);
   const cubitMeters = CUBIT_STANDARDS[cubitStandard].meters;
 
+  const currentPosRef = useRef(new THREE.Vector3());
+  const currentTargetRef = useRef(new THREE.Vector3());
+  const desiredPosRef = useRef(new THREE.Vector3());
+  const desiredTargetRef = useRef(new THREE.Vector3());
+
   // Apply orthographic view presets cleanly when switching viewMode
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls || viewMode === 'walk') return;
+
+    const state = useTempleStore.getState();
+    if (viewMode === 'orbit' && state.tourActive && state.tourCameraFollow) {
+      return;
+    }
 
     const s = cubitMeters;
     if (viewMode === 'plan') {
@@ -102,6 +113,51 @@ function CameraDirector() {
     );
   }, [focusRequest, cubitMeters, viewMode]);
 
+  // Frame-rate-independent guided tour camera choreography
+  useFrame((_, delta) => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const state = useTempleStore.getState();
+    if (!state.tourActive || !state.tourCameraFollow || state.viewMode !== 'orbit') {
+      return;
+    }
+
+    const stop = TOUR_STOPS[state.tourStopIndex];
+    if (!stop) return;
+
+    const t = Math.max(0, Math.min(1, state.tourProgress));
+    const ease = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    const s = CUBIT_STANDARDS[state.cubitStandard].meters;
+
+    desiredPosRef.current.set(
+      THREE.MathUtils.lerp(stop.camera.fromPos[0], stop.camera.toPos[0], ease) * s,
+      THREE.MathUtils.lerp(stop.camera.fromPos[1], stop.camera.toPos[1], ease) * s,
+      THREE.MathUtils.lerp(stop.camera.fromPos[2], stop.camera.toPos[2], ease) * s,
+    );
+    desiredTargetRef.current.set(
+      THREE.MathUtils.lerp(stop.camera.fromTarget[0], stop.camera.toTarget[0], ease) * s,
+      THREE.MathUtils.lerp(stop.camera.fromTarget[1], stop.camera.toTarget[1], ease) * s,
+      THREE.MathUtils.lerp(stop.camera.fromTarget[2], stop.camera.toTarget[2], ease) * s,
+    );
+
+    controls.getPosition(currentPosRef.current);
+    controls.getTarget(currentTargetRef.current);
+
+    const alpha = 1 - Math.exp(-3.2 * Math.min(delta, 0.08));
+    currentPosRef.current.lerp(desiredPosRef.current, alpha);
+    currentTargetRef.current.lerp(desiredTargetRef.current, alpha);
+
+    void controls.setLookAt(
+      currentPosRef.current.x,
+      currentPosRef.current.y,
+      currentPosRef.current.z,
+      currentTargetRef.current.x,
+      currentTargetRef.current.y,
+      currentTargetRef.current.z,
+      false,
+    );
+  });
+
   if (viewMode === 'walk') {
     return null;
   }
@@ -115,6 +171,12 @@ function CameraDirector() {
       minDistance={6}
       maxDistance={2200}
       maxPolarAngle={Math.PI * 0.495}
+      onStart={() => {
+        const state = useTempleStore.getState();
+        if (state.tourActive && state.tourCameraFollow) {
+          state.setTourCameraFollow(false);
+        }
+      }}
     />
   );
 }

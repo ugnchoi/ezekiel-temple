@@ -8,11 +8,33 @@ import type {
   Language,
   ViewMode,
 } from '../spec/types';
+import { TOUR_STOPS, type TourStop } from '../tour/tourStops';
 
 export interface FocusRequest {
   target: [number, number, number];
   offset: [number, number, number];
   nonce: number;
+}
+
+export interface PreTourSnapshot {
+  viewMode: ViewMode;
+  cutawayEnabled: boolean;
+  cutawayHeightCubits: number;
+  explodeAmount: number;
+  showRiver: boolean;
+}
+
+function clampStopIndex(index: number): number {
+  return Math.max(0, Math.min(TOUR_STOPS.length - 1, index));
+}
+
+function directivesForStop(stop: TourStop, fallbackCutawayHeight: number) {
+  return {
+    cutawayEnabled: stop.sceneDirectives?.cutawayEnabled ?? false,
+    cutawayHeightCubits: stop.sceneDirectives?.cutawayHeightCubits ?? fallbackCutawayHeight,
+    explodeAmount: stop.sceneDirectives?.explodeAmount ?? 0,
+    showRiver: stop.sceneDirectives?.showRiver ?? true,
+  };
 }
 
 interface TempleStoreState {
@@ -37,6 +59,20 @@ interface TempleStoreState {
   exportStatus: 'idle' | 'exporting' | 'done';
   focusRequest: FocusRequest | null;
 
+  // Audio-Assisted Guided Walkthrough state
+  tourActive: boolean;
+  tourPlaying: boolean;
+  tourStopIndex: number;
+  tourProgress: number;
+  tourCameraFollow: boolean;
+  tourVoiceMuted: boolean;
+  tourAmbientMuted: boolean;
+  tourRate: number;
+  tourVoiceURI: string | null;
+  tourAutoAdvance: boolean;
+  tourCaptionsOpen: boolean;
+  preTourSnapshot: PreTourSnapshot | null;
+
   setLang: (lang: Language) => void;
   setCubitStandard: (id: CubitStandardId) => void;
   setEnclosureMode: (mode: EnclosureMode) => void;
@@ -58,6 +94,22 @@ interface TempleStoreState {
   requestExportGlb: () => void;
   setExportStatus: (status: 'idle' | 'exporting' | 'done') => void;
   resetCamera: () => void;
+
+  // Audio-Assisted Guided Walkthrough actions
+  startTour: (startIndex?: number) => void;
+  stopTour: () => void;
+  setTourPlaying: (playing: boolean) => void;
+  goToTourStop: (index: number) => void;
+  nextTourStop: () => void;
+  prevTourStop: () => void;
+  setTourProgress: (progress: number) => void;
+  setTourCameraFollow: (follow: boolean) => void;
+  setTourVoiceMuted: (muted: boolean) => void;
+  setTourAmbientMuted: (muted: boolean) => void;
+  setTourRate: (rate: number) => void;
+  setTourVoiceURI: (uri: string | null) => void;
+  setTourAutoAdvance: (auto: boolean) => void;
+  setTourCaptionsOpen: (open: boolean) => void;
 }
 
 export const useTempleStore = create<TempleStoreState>((set, get) => ({
@@ -82,12 +134,29 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
   exportStatus: 'idle',
   focusRequest: null,
 
+  tourActive: false,
+  tourPlaying: false,
+  tourStopIndex: 0,
+  tourProgress: 0,
+  tourCameraFollow: true,
+  tourVoiceMuted: false,
+  tourAmbientMuted: false,
+  tourRate: 1.0,
+  tourVoiceURI: null,
+  tourAutoAdvance: true,
+  tourCaptionsOpen: true,
+  preTourSnapshot: null,
+
   setLang: (lang) => set({ lang }),
   setCubitStandard: (cubitStandard) => set({ cubitStandard }),
   setEnclosureMode: (enclosureMode) => set({ enclosureMode }),
   setHeightPreset: (heightPreset) => set({ heightPreset }),
   setDisplayUnit: (displayUnit) => set({ displayUnit }),
-  setViewMode: (viewMode) => set({ viewMode }),
+  setViewMode: (viewMode) =>
+    set((state) => ({
+      viewMode,
+      tourCameraFollow: state.tourActive && viewMode !== 'orbit' ? false : state.tourCameraFollow,
+    })),
   selectElement: (selectedElementId) =>
     set((state) => ({
       selectedElementId,
@@ -98,17 +167,18 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
     const spec = getElementById(id);
     if (!spec) return;
     const prevNonce = get().focusRequest?.nonce ?? 0;
-    set({
+    set((state) => ({
       selectedElementId: id,
       inspectorOpen: true,
       inspectorTab: 'inspect',
-      viewMode: get().viewMode === 'walk' ? 'orbit' : get().viewMode,
+      viewMode: state.viewMode === 'walk' ? 'orbit' : state.viewMode,
+      tourCameraFollow: state.tourActive ? false : state.tourCameraFollow,
       focusRequest: {
         target: spec.cameraTarget,
         offset: spec.cameraOffset,
         nonce: prevNonce + 1,
       },
-    });
+    }));
   },
   setHoveredElement: (hoveredElementId) => set({ hoveredElementId }),
   setCutawayEnabled: (cutawayEnabled) => set({ cutawayEnabled }),
@@ -128,13 +198,115 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
   setExportStatus: (exportStatus) => set({ exportStatus }),
   resetCamera: () => {
     const prevNonce = get().focusRequest?.nonce ?? 0;
-    set({
+    set((state) => ({
       viewMode: 'orbit',
+      tourCameraFollow: state.tourActive ? false : state.tourCameraFollow,
       focusRequest: {
         target: [-20, 10, 0],
         offset: [255, 190, 260],
         nonce: prevNonce + 1,
       },
+    }));
+  },
+
+  startTour: (startIndex = 0) => {
+    const state = get();
+    const clamped = clampStopIndex(startIndex);
+    const stop = TOUR_STOPS[clamped];
+    if (!stop) return;
+
+    const snapshot: PreTourSnapshot = state.preTourSnapshot ?? {
+      viewMode: state.viewMode,
+      cutawayEnabled: state.cutawayEnabled,
+      cutawayHeightCubits: state.cutawayHeightCubits,
+      explodeAmount: state.explodeAmount,
+      showRiver: state.showRiver,
+    };
+
+    const directives = directivesForStop(stop, snapshot.cutawayHeightCubits);
+
+    set({
+      preTourSnapshot: snapshot,
+      tourActive: true,
+      tourPlaying: true,
+      tourStopIndex: clamped,
+      tourProgress: 0,
+      tourCameraFollow: true,
+      viewMode: 'orbit',
+      selectedElementId: stop.elementId,
+      inspectorOpen: true,
+      inspectorTab: 'inspect',
+      ...directives,
+      ...(stop.sceneDirectives?.sunTime !== undefined
+        ? { sunTime: stop.sceneDirectives.sunTime }
+        : {}),
     });
   },
+
+  stopTour: () => {
+    const snapshot = get().preTourSnapshot;
+    set({
+      tourActive: false,
+      tourPlaying: false,
+      tourProgress: 0,
+      tourCameraFollow: true,
+      preTourSnapshot: null,
+      ...(snapshot ?? {}),
+    });
+  },
+
+  setTourPlaying: (tourPlaying) => set({ tourPlaying }),
+
+  goToTourStop: (index) => {
+    const state = get();
+    const clamped = clampStopIndex(index);
+    const stop = TOUR_STOPS[clamped];
+    if (!stop) return;
+
+    const baseCutaway = state.preTourSnapshot?.cutawayHeightCubits ?? 14;
+    const directives = directivesForStop(stop, baseCutaway);
+
+    set({
+      tourStopIndex: clamped,
+      tourProgress: 0,
+      tourCameraFollow: true,
+      viewMode: 'orbit',
+      selectedElementId: stop.elementId,
+      inspectorOpen: true,
+      inspectorTab: 'inspect',
+      ...directives,
+      ...(stop.sceneDirectives?.sunTime !== undefined
+        ? { sunTime: stop.sceneDirectives.sunTime }
+        : {}),
+    });
+  },
+
+  nextTourStop: () => {
+    const { tourStopIndex, goToTourStop } = get();
+    if (tourStopIndex < TOUR_STOPS.length - 1) {
+      goToTourStop(tourStopIndex + 1);
+    }
+  },
+
+  prevTourStop: () => {
+    const { tourStopIndex, goToTourStop } = get();
+    if (tourStopIndex > 0) {
+      goToTourStop(tourStopIndex - 1);
+    }
+  },
+
+  setTourProgress: (tourProgress) => set({ tourProgress }),
+
+  setTourCameraFollow: (follow) =>
+    set((state) => ({
+      tourCameraFollow: follow,
+      viewMode: follow ? 'orbit' : state.viewMode,
+    })),
+
+  setTourVoiceMuted: (tourVoiceMuted) => set({ tourVoiceMuted }),
+  setTourAmbientMuted: (tourAmbientMuted) => set({ tourAmbientMuted }),
+  setTourRate: (tourRate) => set({ tourRate }),
+  setTourVoiceURI: (tourVoiceURI) => set({ tourVoiceURI }),
+  setTourAutoAdvance: (tourAutoAdvance) => set({ tourAutoAdvance }),
+  setTourCaptionsOpen: (tourCaptionsOpen) => set({ tourCaptionsOpen }),
 }));
