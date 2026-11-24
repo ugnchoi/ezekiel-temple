@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --bg-slate: #14171b;
+  --bg-panel: rgba(20, 23, 27, 0.9);
+  --bg-elevated: #1c2026;
+  --border-hairline: rgba(240, 235, 225, 0.12);
+  --ink-parchment: #f0ebe1;
+  --ink-muted: #a8a298;
+  --accent-brass: #c89d54;
+  --accent-river: #4fa6a8;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: "Inter", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: "Instrument Serif", "Noto Serif KR", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, "Noto Sans KR", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for the scripture inspector */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(240, 235, 225, 0.16);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 157, 84, 0.45);
+}
