@@ -1,0 +1,420 @@
+{
+  "project": "ezekiel-temple",
+  "branch": "daily-iterations",
+  "baseBranch": "main",
+  "totalDays": 25,
+  "updatedAt": "2026-12-04",
+  "tracks": {
+    "A": "Research, Modularization & Rendering Hygiene (Days 01–05)",
+    "B": "Chapter-by-Chapter Bible Script Engine (Days 06–10)",
+    "C": "Number-Driven Exploration Suite (Days 11–14)",
+    "D": "Architectural Completeness & Three.js 0.187 Hyper-Realism (Days 15–21)",
+    "E": "Ch. 47:13–48 Macro-Geography & End-to-End QA (Days 22–25)"
+  },
+  "iterations": [
+    {
+      "id": "day-01",
+      "day": 1,
+      "track": "A",
+      "title": "Research Synthesis, Safeguards & 25-Day Blueprint",
+      "status": "completed",
+      "date": "2026-12-04",
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        ".gitignore",
+        "docs/RESEARCH.md",
+        "docs/ROADMAP.md",
+        "docs/iterations/ledger.json",
+        "docs/iterations/day-01.md"
+      ],
+      "verificationGate": "npm run verify"
+    },
+    {
+      "id": "day-02",
+      "day": 2,
+      "track": "A",
+      "title": "Modularize templeSpec.ts & InspectorPanel.tsx Under 24 KB Cap",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/spec/templeSpec.ts",
+        "src/spec/constants.ts",
+        "src/spec/gates.ts",
+        "src/spec/sanctuary.ts",
+        "src/spec/elements.ts",
+        "src/ui/InspectorPanel.tsx",
+        "src/ui/inspector/InspectTab.tsx",
+        "src/ui/inspector/ZonesTab.tsx",
+        "src/ui/inspector/ParamsTab.tsx"
+      ],
+      "verificationGate": "npm run verify + wc -c <= 16 KB check"
+    },
+    {
+      "id": "day-03",
+      "day": 3,
+      "track": "A",
+      "title": "Three.js 0.187 Shadow Upgrade, Uniform Clipping & Clean .glb Export",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/scene/TempleScene.tsx",
+        "src/scene/materials.ts",
+        "src/scene/TempleRoot.tsx",
+        "src/scene/exportGlb.ts",
+        "vite.config.ts"
+      ],
+      "verificationGate": "npm run verify + clippingPlanes & dynamic exportGlb chunk check"
+    },
+    {
+      "id": "day-04",
+      "day": 4,
+      "track": "A",
+      "title": "InspectorPanel heightPreset Sync, Cutaway Range & Dual-Scale DimensionGuides",
+      "status": "pending",
+      "date": null,
+      "executionTier": "local-llm (agent-harness)",
+      "primaryFiles": [
+        "src/spec/units.ts",
+        "src/ui/inspector/InspectTab.tsx",
+        "src/ui/inspector/ParamsTab.tsx",
+        "src/scene/DimensionGuides.tsx",
+        "src/spec/__tests__/templeSpec.test.ts"
+      ],
+      "verificationGate": "npm run verify + heightPreset & DimensionGuides unit tests"
+    },
+    {
+      "id": "day-05",
+      "day": 5,
+      "track": "A",
+      "title": "Offline PMREMGenerator Levantine IBL & scaleBoxGeometryUVs Utility",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/scene/SkyEnvironment.tsx",
+        "src/scene/TempleScene.tsx",
+        "src/scene/uvUtils.ts",
+        "src/scene/__tests__/uvUtils.test.ts"
+      ],
+      "verificationGate": "npm run verify + uvUtils Vitest suite"
+    },
+    {
+      "id": "day-06",
+      "day": 6,
+      "track": "B",
+      "title": "Ezekiel 40–48 Scripture Schema, Verse Index & Zone Cross-Links",
+      "status": "pending",
+      "date": null,
+      "executionTier": "local-llm (agent-harness)",
+      "primaryFiles": [
+        "src/bible/types.ts",
+        "src/bible/chapterIndex.ts",
+        "src/bible/__tests__/chapterIndex.test.ts"
+      ],
+      "verificationGate": "npm run verify + 260-verse chapter index Vitest assertions"
+    },
+    {
+      "id": "day-07",
+      "day": 7,
+      "track": "B",
+      "title": "Bundled Public-Domain WEB & 개역한글 Ezekiel 40–48 Datasets",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/bible/data/web-ezek-40-48.json",
+        "src/bible/data/krv-ezek-40-48.json",
+        "src/bible/publicScripture.ts",
+        "src/bible/__tests__/publicScripture.test.ts"
+      ],
+      "verificationGate": "npm run verify + 260-verse WEB & 개역한글 completeness test"
+    },
+    {
+      "id": "day-08",
+      "day": 8,
+      "track": "B",
+      "title": "Runtime Private JSON Import (IndexedDB) & Dev-Only ESV API Fetcher",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/bible/privateStore.ts",
+        "src/bible/__tests__/privateStore.test.ts",
+        "scripts/fetch-esv-local.mjs",
+        ".env.example"
+      ],
+      "verificationGate": "npm run verify + privateStore schema tests + secret leak scan"
+    },
+    {
+      "id": "day-09",
+      "day": 9,
+      "track": "B",
+      "title": "Bidirectional Scripture Reader Tab (ScriptureTab) & Zone Sync",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/ui/inspector/ScriptureTab.tsx",
+        "src/ui/InspectorPanel.tsx",
+        "src/bible/verseLookup.ts",
+        "src/store/useTempleStore.ts"
+      ],
+      "verificationGate": "npm run verify + bidirectional verseLookup tests"
+    },
+    {
+      "id": "day-10",
+      "day": 10,
+      "track": "B",
+      "title": "Chapter 40–48 Walkthrough Sync & Sequential Chapter Bookmarks",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/tour/chapterBookmarks.ts",
+        "src/ui/TourDock.tsx",
+        "src/tour/useTourController.ts",
+        "src/tour/__tests__/tourStops.test.ts"
+      ],
+      "verificationGate": "npm run verify + Ch 40–48 bookmark validation"
+    },
+    {
+      "id": "day-11",
+      "day": 11,
+      "track": "C",
+      "title": "Sacred Measurement Catalog (Ezekiel Numbers Index)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "local-llm (agent-harness)",
+      "primaryFiles": [
+        "src/spec/sacredNumbers.ts",
+        "src/spec/__tests__/sacredNumbers.test.ts"
+      ],
+      "verificationGate": "npm run verify + sacredNumbers arithmetic reconciliation"
+    },
+    {
+      "id": "day-12",
+      "day": 12,
+      "track": "C",
+      "title": "Numbers Explorer Inspector Tab & Multi-Zone Highlighting",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/ui/inspector/NumbersTab.tsx",
+        "src/spec/units.ts",
+        "src/store/useTempleStore.ts",
+        "src/scene/interactive.ts"
+      ],
+      "verificationGate": "npm run verify + handbreadth conversion tests"
+    },
+    {
+      "id": "day-13",
+      "day": 13,
+      "track": "C",
+      "title": "Interactive 6-Cubit Measuring Reed 3D Ruler Tool",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/scene/ReedRulerTool.tsx",
+        "src/scene/TempleScene.tsx",
+        "src/ui/TopBar.tsx",
+        "src/store/useTempleStore.ts"
+      ],
+      "verificationGate": "npm run verify + 3D Euclidean cubit/reed helper test"
+    },
+    {
+      "id": "day-14",
+      "day": 14,
+      "track": "C",
+      "title": "Epistemic Confidence & MT vs. LXX Variant Overlay Mode",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/scene/materials.ts",
+        "src/scene/interactive.ts",
+        "src/ui/ScaleHud.tsx",
+        "src/store/useTempleStore.ts"
+      ],
+      "verificationGate": "npm run verify + confidence/variant mapping test"
+    },
+    {
+      "id": "day-15",
+      "day": 15,
+      "track": "D",
+      "title": "Gatehouse Details: Splayed Windows (40:16), Washing Room (40:38) & Hooks (40:43)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/scene/assemblies/Gatehouse.tsx",
+        "src/spec/gates.ts",
+        "src/spec/__tests__/templeSpec.test.ts"
+      ],
+      "verificationGate": "npm run verify + gatehouse hooks & washing room spec tests"
+    },
+    {
+      "id": "day-16",
+      "day": 16,
+      "track": "D",
+      "title": "Sanctuary Details: Debir Doors (41:23–24), Windows (41:16, 26) & Winding Stair (41:7)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/scene/assemblies/Sanctuary.tsx",
+        "src/spec/sanctuary.ts",
+        "src/spec/__tests__/templeSpec.test.ts"
+      ],
+      "verificationGate": "npm run verify + winding-stair elevation & Debir door tests"
+    },
+    {
+      "id": "day-17",
+      "day": 17,
+      "track": "D",
+      "title": "Altar Border Rim & Gutter (43:13, 17) + Kitchen Hearth Ledges (46:19–24)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/scene/assemblies/Altar.tsx",
+        "src/scene/assemblies/OuterComplex.tsx",
+        "src/scene/assemblies/PriestsBlocks.tsx",
+        "src/spec/elements.ts"
+      ],
+      "verificationGate": "npm run verify + Altar rim/gutter & inner priests' kitchen tests"
+    },
+    {
+      "id": "day-18",
+      "day": 18,
+      "track": "D",
+      "title": "CC0 PBR Material Pack (Poly Haven & ambientCG) + scaleBoxGeometryUVs Integration",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "public/textures/manifest.json",
+        "src/scene/pbrLoader.ts",
+        "src/scene/materials.ts",
+        "src/scene/assemblies/*.tsx",
+        "src/ui/inspector/ParamsTab.tsx"
+      ],
+      "verificationGate": "npm run verify + CC0 manifest license validation"
+    },
+    {
+      "id": "day-19",
+      "day": 19,
+      "track": "D",
+      "title": "Met Museum Nimrud-Inspired Cherubim & Palm Bas-Reliefs (Ezek 41:18–20, 25)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/scene/reliefGenerator.ts",
+        "src/scene/assemblies/Sanctuary.tsx",
+        "src/scene/assemblies/Gatehouse.tsx",
+        "src/scene/__tests__/reliefGenerator.test.ts"
+      ],
+      "verificationGate": "npm run verify + reliefGenerator dimension & disposal tests"
+    },
+    {
+      "id": "day-20",
+      "day": 20,
+      "track": "D",
+      "title": "Hyper-Real Ezekiel 47 River (4x1,000c Depth Stations + Animated MeshPhysicalMaterial)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "src/scene/assemblies/TempleRiver.tsx",
+        "src/scene/waterMaterial.ts",
+        "src/spec/constants.ts",
+        "src/spec/__tests__/templeSpec.test.ts"
+      ],
+      "verificationGate": "npm run verify + 4,000c 4-depth station coordinate tests"
+    },
+    {
+      "id": "day-21",
+      "day": 21,
+      "track": "D",
+      "title": "Chapters 44–46 Ordinances Overlay (Holiness Access Tiers & Sabbath Gate State)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/scene/overlays/HolinessOverlay.tsx",
+        "src/scene/assemblies/Gatehouse.tsx",
+        "src/store/useTempleStore.ts",
+        "src/ui/inspector/ParamsTab.tsx"
+      ],
+      "verificationGate": "npm run verify + East Outer Gate sealed invariant test"
+    },
+    {
+      "id": "day-22",
+      "day": 22,
+      "track": "E",
+      "title": "Ch. 45 & 48 25,000x25,000c Sacred Oblation & 4,500x4,500c City (12 Gates)",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/spec/macroGeography.ts",
+        "src/scene/assemblies/MacroOblation.tsx",
+        "src/spec/__tests__/macroGeography.test.ts",
+        "src/store/useTempleStore.ts"
+      ],
+      "verificationGate": "npm run verify + 25,000c oblation & 12 city gate Vitest suite"
+    },
+    {
+      "id": "day-23",
+      "day": 23,
+      "track": "E",
+      "title": "Ch. 47:13–48:29 Twelve-Tribe Land Strips & Levantine Border Topology",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hybrid",
+      "primaryFiles": [
+        "src/spec/tribalAllotments.ts",
+        "src/scene/assemblies/TribalMapLayer.tsx",
+        "src/ui/inspector/MacroTab.tsx",
+        "src/spec/__tests__/macroGeography.test.ts"
+      ],
+      "verificationGate": "npm run verify + 12-tribe N-to-S allotment order tests"
+    },
+    {
+      "id": "day-24",
+      "day": 24,
+      "track": "E",
+      "title": "Playwright WebGL E2E Verification & Screenshot Regression Suite",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "playwright.config.ts",
+        "tests/e2e/temple.spec.ts",
+        "package.json"
+      ],
+      "verificationGate": "npm run verify + npx playwright test (0 console/WebGL errors)"
+    },
+    {
+      "id": "day-25",
+      "day": 25,
+      "track": "E",
+      "title": "Final Performance Profiling, Docs Reconciliation & Release Readiness",
+      "status": "pending",
+      "date": null,
+      "executionTier": "hosted-subagent",
+      "primaryFiles": [
+        "README.md",
+        "DESIGN.md",
+        "docs/RESEARCH.md",
+        "docs/iterations/ledger.json",
+        "docs/iterations/day-25.md"
+      ],
+      "verificationGate": "npm run verify + npx playwright test + secret/license audit"
+    }
+  ]
+}

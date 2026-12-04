@@ -7,3 +7,8 @@ playwright-report/
 tmp-verify/
 screenshots/
 .vercel/
+.env
+.env.*
+private/
+*.private.json
+bible-local/
