@@ -1,6 +1,6 @@
 # `ezekiel-temple` 25-Day Iteration Roadmap
 
-This roadmap breaks Phase 2+ of `ezekiel-temple` into **25 concrete, independently verifiable daily iterations** on branch `daily-iterations` across five tracks (A–E), aligned with [RESEARCH.md](./RESEARCH.md) and `/home/ugnchoi/projects/local-agent-harness` routing rules (`MAX_INPUT_BYTES = 24000`).
+This roadmap breaks Phase 2+ of `ezekiel-temple` into **25 concrete, independently verifiable daily iterations** on branch `daily-iterations` (committed and pushed to `origin/daily-iterations` daily after `npm run verify` passes; `main` stays protected for review) across five tracks (A–E), aligned with [RESEARCH.md](./RESEARCH.md) and `/home/ugnchoi/projects/local-agent-harness` routing rules (`MAX_INPUT_BYTES = 24000`).
 
 ## Track Overview
 

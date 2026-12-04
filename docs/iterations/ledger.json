@@ -2,6 +2,8 @@
   "project": "ezekiel-temple",
   "branch": "daily-iterations",
   "baseBranch": "main",
+  "pushRemote": "origin",
+  "pushDaily": true,
   "totalDays": 25,
   "updatedAt": "2026-12-04",
   "tracks": {
