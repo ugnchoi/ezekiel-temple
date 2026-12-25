@@ -12,7 +12,6 @@ import { Sanctuary } from './assemblies/Sanctuary';
 import { TempleRiver } from './assemblies/TempleRiver';
 import { WesternBuilding } from './assemblies/WesternBuilding';
 import { DimensionGuides } from './DimensionGuides';
-import { exportObjectAsGlb } from './exportGlb';
 import { updateClipPlane } from './materials';
 
 export function TempleRoot() {
@@ -36,8 +35,10 @@ export function TempleRoot() {
   useEffect(() => {
     if (exportRequestCounter === 0 || !rootRef.current) return;
     let active = true;
+    const target = rootRef.current;
     const filename = `ezekiel-temple-${enclosureMode}-${heightPreset}-${cubitStandard}.glb`;
-    exportObjectAsGlb(rootRef.current, filename)
+    import('./exportGlb')
+      .then(({ exportObjectAsGlb }) => exportObjectAsGlb(target, filename))
       .then(() => {
         if (!active) return;
         setExportStatus('done');
@@ -53,30 +54,34 @@ export function TempleRoot() {
   }, [exportRequestCounter, enclosureMode, heightPreset, cubitStandard, setExportStatus]);
 
   return (
-    <group
-      ref={rootRef}
-      name="EzekielTemple"
-      scale={cubitMeters}
-      userData={{
-        project: 'ezekiel-temple',
-        unit: 'meters',
-        cubitStandard,
-        cubitMeters,
-        enclosureMode,
-        heightPreset,
-      }}
-    >
-      <OuterComplex />
-      {GATE_PLACEMENTS.map((gate) => (
-        <Gatehouse key={gate.id} placement={gate} />
-      ))}
-      <InnerCourt />
-      <Altar />
-      <Sanctuary />
-      <WesternBuilding />
-      <PriestsBlocks />
-      <TempleRiver />
-      <DimensionGuides />
-    </group>
+    <>
+      <group
+        ref={rootRef}
+        name="EzekielTemple"
+        scale={cubitMeters}
+        userData={{
+          project: 'ezekiel-temple',
+          unit: 'meters',
+          cubitStandard,
+          cubitMeters,
+          enclosureMode,
+          heightPreset,
+        }}
+      >
+        <OuterComplex />
+        {GATE_PLACEMENTS.map((gate) => (
+          <Gatehouse key={gate.id} placement={gate} />
+        ))}
+        <InnerCourt />
+        <Altar />
+        <Sanctuary />
+        <WesternBuilding />
+        <PriestsBlocks />
+        <TempleRiver />
+      </group>
+      <group name="EzekielTempleGuides" scale={cubitMeters}>
+        <DimensionGuides />
+      </group>
+    </>
   );
 }

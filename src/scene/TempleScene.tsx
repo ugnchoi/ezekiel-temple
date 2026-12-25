@@ -332,7 +332,7 @@ export function TempleScene() {
   return (
     <div className="relative h-full w-full select-none">
       <Canvas
-        shadows
+        shadows="percentage"
         dpr={[1, 2]}
         gl={{
           antialias: true,

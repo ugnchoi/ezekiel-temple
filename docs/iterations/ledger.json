@@ -5,7 +5,7 @@
   "pushRemote": "origin",
   "pushDaily": true,
   "totalDays": 25,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-25",
   "tracks": {
     "A": "Research, Modularization & Rendering Hygiene (Days 01–05)",
     "B": "Chapter-by-Chapter Bible Script Engine (Days 06–10)",
@@ -63,14 +63,15 @@
       "day": 3,
       "track": "A",
       "title": "Three.js 0.187 Shadow Upgrade, Uniform Clipping & Clean .glb Export",
-      "status": "pending",
-      "date": null,
+      "status": "completed",
+      "date": "2026-12-25",
       "executionTier": "hybrid",
       "primaryFiles": [
         "src/scene/TempleScene.tsx",
         "src/scene/materials.ts",
         "src/scene/TempleRoot.tsx",
         "src/scene/exportGlb.ts",
+        "src/scene/__tests__/materials.test.ts",
         "vite.config.ts"
       ],
       "verificationGate": "npm run verify + clippingPlanes & dynamic exportGlb chunk check"
