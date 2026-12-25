@@ -1,4 +1,12 @@
-import type { BilingualText, CubitStandardId, DisplayUnit, Language } from './types';
+import { HEIGHT_PRESETS } from './constants';
+import type {
+  BilingualText,
+  CubitStandardId,
+  DisplayUnit,
+  HeightPresetId,
+  Language,
+  TempleElementSpec,
+} from './types';
 
 export interface CubitStandardInfo {
   id: CubitStandardId;
@@ -98,4 +106,50 @@ export function formatDimension(
   const value = cubitsToUnit(cubits, unit, cubitMeters);
   const rounded = Math.abs(value - Math.round(value)) < 0.05 ? value.toFixed(0) : value.toFixed(1);
   return `${rounded} ${unitSuffix(unit, lang)}`;
+}
+
+export function resolveElementHeight(
+  element: TempleElementSpec,
+  heightPreset: HeightPresetId,
+): number | undefined {
+  const h = HEIGHT_PRESETS[heightPreset];
+  switch (element.id) {
+    case 'outer-wall':
+      return h.outerWall;
+    case 'gate-outer-east':
+    case 'gate-outer-north':
+    case 'gate-outer-south':
+    case 'gate-inner-east':
+    case 'gate-inner-north':
+    case 'gate-inner-south':
+      return h.gatehouse;
+    case 'outer-court-chambers':
+      return h.outerChamber;
+    case 'corner-kitchens':
+      return h.kitchenWall;
+    case 'sanctuary-ulam':
+      return h.ulam;
+    case 'sanctuary-hekhal':
+      return h.hekhal;
+    case 'sanctuary-side-chambers':
+      return h.sideChamberStories[0] + h.sideChamberStories[1] + h.sideChamberStories[2];
+    case 'priests-blocks':
+      return h.priestsBlockStories[0] + h.priestsBlockStories[1] + h.priestsBlockStories[2];
+    case 'western-building':
+      return h.westernBuilding;
+    default:
+      return element.dimensionsCubits.height;
+  }
+}
+
+export function formatDualScaleReedLabel(
+  displayUnit: DisplayUnit,
+  cubitMeters: number,
+  lang: Language,
+): string {
+  const reedText = formatDimension(3000, 'reeds', cubitMeters, lang);
+  if (displayUnit === 'reeds') {
+    return reedText;
+  }
+  return `${formatDimension(3000, displayUnit, cubitMeters, lang)} · ${reedText}`;
 }

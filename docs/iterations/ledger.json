@@ -81,9 +81,9 @@
       "day": 4,
       "track": "A",
       "title": "InspectorPanel heightPreset Sync, Cutaway Range & Dual-Scale DimensionGuides",
-      "status": "pending",
-      "date": null,
-      "executionTier": "local-llm (agent-harness)",
+      "status": "completed",
+      "date": "2026-12-25",
+      "executionTier": "hosted-subagent",
       "primaryFiles": [
         "src/spec/units.ts",
         "src/ui/inspector/InspectTab.tsx",

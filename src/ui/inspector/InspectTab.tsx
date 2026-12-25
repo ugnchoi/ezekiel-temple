@@ -1,5 +1,5 @@
 import { getElementById, ZONE_LABELS } from '../../spec/templeSpec';
-import { CUBIT_STANDARDS, formatDimension } from '../../spec/units';
+import { CUBIT_STANDARDS, formatDimension, resolveElementHeight } from '../../spec/units';
 import { useTempleStore } from '../../store/useTempleStore';
 import { CONFIDENCE_STYLES } from './confidenceStyles';
 
@@ -21,6 +21,7 @@ export function InspectTab() {
   const setInspectorTab = useTempleStore((s) => s.setInspectorTab);
   const cubitStandard = useTempleStore((s) => s.cubitStandard);
   const displayUnit = useTempleStore((s) => s.displayUnit);
+  const heightPreset = useTempleStore((s) => s.heightPreset);
 
   const selected = getElementById(selectedElementId);
   const cubitMeters = CUBIT_STANDARDS[cubitStandard].meters;
@@ -46,10 +47,12 @@ export function InspectTab() {
     );
   }
 
+  const resolvedHeight = selected ? resolveElementHeight(selected, heightPreset) : undefined;
+
   const hasDimensions = Boolean(
     selected.dimensionsCubits.length ||
       selected.dimensionsCubits.width ||
-      selected.dimensionsCubits.height ||
+      resolvedHeight !== undefined ||
       selected.dimensionsCubits.note,
   );
 
@@ -78,7 +81,8 @@ export function InspectTab() {
           </div>
           <div className="grid grid-cols-3 gap-2 font-mono-tabular text-xs">
             {DIMENSION_AXES.map((axis) => {
-              const value = selected.dimensionsCubits[axis.key];
+              const value =
+                axis.key === 'height' ? resolvedHeight : selected.dimensionsCubits[axis.key];
               if (value === undefined) return null;
               return (
                 <div key={axis.key}>

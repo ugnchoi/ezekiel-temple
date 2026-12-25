@@ -146,7 +146,7 @@ export function ParamsTab() {
           <input
             type="range"
             min={2}
-            max={45}
+            max={70}
             step={0.5}
             value={cutawayHeightCubits}
             onChange={(e) => {

@@ -19,7 +19,13 @@ import {
   Y_TEMPLE,
 } from '../templeSpec';
 import type { Bounds2D } from '../types';
-import { CUBIT_STANDARDS, cubitsToUnit, formatDimension } from '../units';
+import {
+  CUBIT_STANDARDS,
+  cubitsToUnit,
+  formatDimension,
+  formatDualScaleReedLabel,
+  resolveElementHeight,
+} from '../units';
 
 function overlaps(a: Bounds2D, b: Bounds2D): boolean {
   const eps = 1e-6;
@@ -159,5 +165,51 @@ describe('Ezekiel 40–48 parametric specification', () => {
   it('has unique element IDs in TEMPLE_ELEMENTS', () => {
     const ids = TEMPLE_ELEMENTS.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('resolves element heights dynamically across solomonic and monumental presets', () => {
+    const resolve = (id: string, preset: 'solomonic' | 'monumental') => {
+      const el = TEMPLE_ELEMENTS.find((e) => e.id === id);
+      if (!el) throw new Error(`Missing element ${id}`);
+      return resolveElementHeight(el, preset);
+    };
+
+    expect(resolve('gate-outer-east', 'solomonic')).toBe(20);
+    expect(resolve('gate-outer-east', 'monumental')).toBe(60);
+    expect(resolve('gate-inner-north', 'solomonic')).toBe(20);
+    expect(resolve('gate-inner-north', 'monumental')).toBe(60);
+
+    expect(resolve('sanctuary-ulam', 'solomonic')).toBe(34);
+    expect(resolve('sanctuary-ulam', 'monumental')).toBe(48);
+    expect(resolve('sanctuary-hekhal', 'solomonic')).toBe(30);
+    expect(resolve('sanctuary-hekhal', 'monumental')).toBe(36);
+    expect(resolve('western-building', 'solomonic')).toBe(22);
+    expect(resolve('western-building', 'monumental')).toBe(26);
+
+    expect(resolve('sanctuary-side-chambers', 'solomonic')).toBe(18);
+    expect(resolve('sanctuary-side-chambers', 'monumental')).toBe(21);
+    expect(resolve('priests-blocks', 'solomonic')).toBe(18);
+    expect(resolve('priests-blocks', 'monumental')).toBe(21);
+    expect(resolve('outer-court-chambers', 'solomonic')).toBe(10);
+    expect(resolve('outer-court-chambers', 'monumental')).toBe(12);
+    expect(resolve('corner-kitchens', 'solomonic')).toBe(8);
+    expect(resolve('corner-kitchens', 'monumental')).toBe(10);
+
+    // Preset-invariant and non-height elements
+    expect(resolve('outer-wall', 'solomonic')).toBe(6);
+    expect(resolve('outer-wall', 'monumental')).toBe(6);
+    expect(resolve('altar-burnt-offering', 'solomonic')).toBe(11);
+    expect(resolve('altar-burnt-offering', 'monumental')).toBe(11);
+    expect(resolve('inner-court', 'solomonic')).toBeUndefined();
+    expect(resolve('inner-court', 'monumental')).toBeUndefined();
+  });
+
+  it('formats dual-scale 3,000-cubit / 500-reed guide labels without reed duplication', () => {
+    const royalMeters = CUBIT_STANDARDS['royal-52.5'].meters;
+    expect(formatDualScaleReedLabel('cubits', royalMeters, 'en')).toBe('3000 c · 500 rd');
+    expect(formatDualScaleReedLabel('cubits', royalMeters, 'ko')).toBe('3000 규빗 · 500 척(갈대)');
+    expect(formatDualScaleReedLabel('reeds', royalMeters, 'en')).toBe('500 rd');
+    expect(formatDualScaleReedLabel('reeds', royalMeters, 'ko')).toBe('500 척(갈대)');
+    expect(formatDualScaleReedLabel('meters', royalMeters, 'en')).toBe('1575 m · 500 rd');
   });
 });
