@@ -5,7 +5,7 @@
   "pushRemote": "origin",
   "pushDaily": true,
   "totalDays": 25,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "tracks": {
     "A": "Research, Modularization & Rendering Hygiene (Days 01–05)",
     "B": "Chapter-by-Chapter Bible Script Engine (Days 06–10)",
@@ -98,14 +98,15 @@
       "day": 5,
       "track": "A",
       "title": "Offline PMREMGenerator Levantine IBL & scaleBoxGeometryUVs Utility",
-      "status": "pending",
-      "date": null,
+      "status": "completed",
+      "date": "2026-12-26",
       "executionTier": "hybrid",
       "primaryFiles": [
         "src/scene/SkyEnvironment.tsx",
         "src/scene/TempleScene.tsx",
         "src/scene/uvUtils.ts",
-        "src/scene/__tests__/uvUtils.test.ts"
+        "src/scene/__tests__/uvUtils.test.ts",
+        "src/scene/__tests__/skyEnvironment.test.ts"
       ],
       "verificationGate": "npm run verify + uvUtils Vitest suite"
     },

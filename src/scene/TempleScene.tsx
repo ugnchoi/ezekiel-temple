@@ -1,63 +1,13 @@
 import { CameraControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { getSurfaceHeightAt } from '../spec/templeSpec';
 import { CUBIT_STANDARDS } from '../spec/units';
 import { useTempleStore } from '../store/useTempleStore';
 import { TOUR_STOPS } from '../tour/tourStops';
+import { SkyEnvironment } from './SkyEnvironment';
 import { TempleRoot } from './TempleRoot';
-
-function SunAndSky() {
-  const sunTime = useTempleStore((s) => s.sunTime);
-  const cubitStandard = useTempleStore((s) => s.cubitStandard);
-  const cubitMeters = CUBIT_STANDARDS[cubitStandard].meters;
-
-  // Compute Levantine sun position from hour [6..18.5]
-  const { sunPos, sunIntensity, sunColor } = useMemo(() => {
-    const t = Math.max(0, Math.min(1, (sunTime - 6) / 12.5));
-    const elevation = Math.sin(t * Math.PI) * 1.15 + 0.18;
-    const azimuth = (t - 0.5) * Math.PI * 0.95;
-    const dist = 320;
-    const x = Math.sin(azimuth) * Math.cos(elevation) * dist;
-    const y = Math.sin(elevation) * dist;
-    const z = Math.cos(azimuth) * Math.cos(elevation) * dist * 0.65;
-    const warmth = 1 - Math.sin(t * Math.PI);
-    const color = new THREE.Color().setHSL(0.1 - warmth * 0.03, 0.3 + warmth * 0.35, 0.92);
-    return {
-      sunPos: [x, y, z] as [number, number, number],
-      sunIntensity: 2.1 + Math.sin(t * Math.PI) * 0.9,
-      sunColor: color,
-    };
-  }, [sunTime]);
-
-  const shadowExtent = 290 * cubitMeters;
-
-  return (
-    <>
-      <color attach="background" args={['#1a1e24']} />
-      <fog attach="fog" args={['#1a1e24', 420, 1450]} />
-      <hemisphereLight args={['#f4efe4', '#4d463c', 0.92]} />
-      <ambientLight intensity={0.22} color="#efe7d6" />
-      <directionalLight
-        position={sunPos}
-        intensity={sunIntensity}
-        color={sunColor}
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.04}
-        shadow-camera-near={10}
-        shadow-camera-far={900}
-        shadow-camera-left={-shadowExtent}
-        shadow-camera-right={shadowExtent}
-        shadow-camera-top={shadowExtent}
-        shadow-camera-bottom={-shadowExtent}
-      />
-    </>
-  );
-}
 
 function CameraDirector() {
   const controlsRef = useRef<React.ComponentRef<typeof CameraControls>>(null);
@@ -346,7 +296,7 @@ export function TempleScene() {
         }}
       >
         <ActiveCamera />
-        <SunAndSky />
+        <SkyEnvironment />
         <Suspense fallback={null}>
           <TempleRoot />
         </Suspense>
