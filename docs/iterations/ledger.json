@@ -5,7 +5,7 @@
   "pushRemote": "origin",
   "pushDaily": true,
   "totalDays": 25,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "tracks": {
     "A": "Research, Modularization & Rendering Hygiene (Days 01–05)",
     "B": "Chapter-by-Chapter Bible Script Engine (Days 06–10)",
@@ -130,8 +130,8 @@
       "day": 7,
       "track": "B",
       "title": "Bundled Public-Domain WEB & 개역한글 Ezekiel 40–48 Datasets",
-      "status": "pending",
-      "date": null,
+      "status": "completed",
+      "date": "2026-12-28",
       "executionTier": "hosted-subagent",
       "primaryFiles": [
         "src/bible/data/web-ezek-40-48.json",
