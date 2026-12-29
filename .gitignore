@@ -9,6 +9,7 @@ screenshots/
 .vercel/
 .env
 .env.*
+!.env.example
 private/
 *.private.json
 bible-local/

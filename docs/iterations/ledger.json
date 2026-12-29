@@ -5,7 +5,7 @@
   "pushRemote": "origin",
   "pushDaily": true,
   "totalDays": 25,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "tracks": {
     "A": "Research, Modularization & Rendering Hygiene (Days 01–05)",
     "B": "Chapter-by-Chapter Bible Script Engine (Days 06–10)",
@@ -146,14 +146,15 @@
       "day": 8,
       "track": "B",
       "title": "Runtime Private JSON Import (IndexedDB) & Dev-Only ESV API Fetcher",
-      "status": "pending",
-      "date": null,
+      "status": "completed",
+      "date": "2026-12-29",
       "executionTier": "hybrid",
       "primaryFiles": [
         "src/bible/privateStore.ts",
         "src/bible/__tests__/privateStore.test.ts",
         "scripts/fetch-esv-local.mjs",
-        ".env.example"
+        ".env.example",
+        ".gitignore"
       ],
       "verificationGate": "npm run verify + privateStore schema tests + secret leak scan"
     },
