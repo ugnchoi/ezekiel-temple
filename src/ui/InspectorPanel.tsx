@@ -1,8 +1,9 @@
-import { BookOpen, MapPin, SlidersHorizontal, X } from 'lucide-react';
+import { BookOpen, MapPin, ScrollText, SlidersHorizontal, X } from 'lucide-react';
 import type React from 'react';
 import { useTempleStore } from '../store/useTempleStore';
 import { InspectTab } from './inspector/InspectTab';
 import { ParamsTab } from './inspector/ParamsTab';
+import { ScriptureTab } from './inspector/ScriptureTab';
 import { ZonesTab } from './inspector/ZonesTab';
 
 export function InspectorPanel() {
@@ -23,19 +24,25 @@ export function InspectorPanel() {
             active={inspectorTab === 'inspect'}
             onClick={() => setInspectorTab('inspect')}
             icon={<BookOpen className="h-3.5 w-3.5" />}
-            label={lang === 'ko' ? '성경 해설' : 'Inspect'}
+            label={lang === 'ko' ? '해설' : 'Inspect'}
+          />
+          <TabButton
+            active={inspectorTab === 'scripture'}
+            onClick={() => setInspectorTab('scripture')}
+            icon={<ScrollText className="h-3.5 w-3.5" />}
+            label={lang === 'ko' ? '성경' : 'Scripture'}
           />
           <TabButton
             active={inspectorTab === 'zones'}
             onClick={() => setInspectorTab('zones')}
             icon={<MapPin className="h-3.5 w-3.5" />}
-            label={lang === 'ko' ? '구역 목록' : 'Zones'}
+            label={lang === 'ko' ? '구역' : 'Zones'}
           />
           <TabButton
             active={inspectorTab === 'params'}
             onClick={() => setInspectorTab('params')}
             icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
-            label={lang === 'ko' ? '치수/해석' : 'Parameters'}
+            label={lang === 'ko' ? '치수' : 'Params'}
           />
         </div>
         <button
@@ -51,6 +58,7 @@ export function InspectorPanel() {
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto p-4 text-sm">
         {inspectorTab === 'inspect' && <InspectTab />}
+        {inspectorTab === 'scripture' && <ScriptureTab />}
         {inspectorTab === 'zones' && <ZonesTab />}
         {inspectorTab === 'params' && <ParamsTab />}
       </div>
@@ -73,7 +81,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+      className={`flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
         active
           ? 'bg-white/12 text-[#f0ebe1]'
           : 'text-[#a8a298] hover:bg-white/5 hover:text-[#f0ebe1]'

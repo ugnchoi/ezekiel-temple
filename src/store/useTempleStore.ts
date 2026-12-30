@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { makeVerseKey, parseVerseKey } from '../bible/chapterIndex';
+import type { EzekielChapter, TranslationId, VerseKey } from '../bible/types';
+import { resolveElementToScripture, resolveVerseToElements } from '../bible/verseLookup';
 import { getElementById } from '../spec/templeSpec';
 import type {
   CubitStandardId,
@@ -9,6 +12,8 @@ import type {
   ViewMode,
 } from '../spec/types';
 import { TOUR_STOPS, type TourStop } from '../tour/tourStops';
+
+export type InspectorTab = 'inspect' | 'scripture' | 'zones' | 'params';
 
 export interface FocusRequest {
   target: [number, number, number];
@@ -54,7 +59,10 @@ interface TempleStoreState {
   showDimensions: boolean;
   sunTime: number;
   inspectorOpen: boolean;
-  inspectorTab: 'inspect' | 'zones' | 'params';
+  inspectorTab: InspectorTab;
+  scriptureChapter: EzekielChapter;
+  activeVerseKey: VerseKey | null;
+  scriptureTranslation: TranslationId | null;
   exportRequestCounter: number;
   exportStatus: 'idle' | 'exporting' | 'done';
   focusRequest: FocusRequest | null;
@@ -90,7 +98,12 @@ interface TempleStoreState {
   setShowDimensions: (show: boolean) => void;
   setSunTime: (hour: number) => void;
   setInspectorOpen: (open: boolean) => void;
-  setInspectorTab: (tab: 'inspect' | 'zones' | 'params') => void;
+  setInspectorTab: (tab: InspectorTab) => void;
+  setScriptureChapter: (chapter: EzekielChapter) => void;
+  setActiveVerseKey: (key: VerseKey | null) => void;
+  setScriptureTranslation: (id: TranslationId | null) => void;
+  focusVerseInScene: (chapter: EzekielChapter, verse: number) => void;
+  openScriptureForElement: (elementId: string) => void;
   requestExportGlb: () => void;
   setExportStatus: (status: 'idle' | 'exporting' | 'done') => void;
   resetCamera: () => void;
@@ -130,6 +143,9 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
   sunTime: 10.2,
   inspectorOpen: true,
   inspectorTab: 'zones',
+  scriptureChapter: 40,
+  activeVerseKey: '40:1',
+  scriptureTranslation: null,
   exportRequestCounter: 0,
   exportStatus: 'idle',
   focusRequest: null,
@@ -158,19 +174,30 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
       tourCameraFollow: state.tourActive && viewMode !== 'orbit' ? false : state.tourCameraFollow,
     })),
   selectElement: (selectedElementId) =>
-    set((state) => ({
-      selectedElementId,
-      inspectorOpen: selectedElementId ? true : state.inspectorOpen,
-      inspectorTab: selectedElementId ? 'inspect' : state.inspectorTab,
-    })),
+    set((state) => {
+      const anchor = selectedElementId ? resolveElementToScripture(selectedElementId) : null;
+      return {
+        selectedElementId,
+        inspectorOpen: selectedElementId ? true : state.inspectorOpen,
+        inspectorTab: selectedElementId
+          ? state.inspectorTab === 'scripture'
+            ? 'scripture'
+            : 'inspect'
+          : state.inspectorTab,
+        ...(anchor
+          ? { scriptureChapter: anchor.chapter, activeVerseKey: anchor.primaryVerseKey }
+          : {}),
+      };
+    }),
   selectAndFocus: (id) => {
     const spec = getElementById(id);
     if (!spec) return;
+    const anchor = resolveElementToScripture(id);
     const prevNonce = get().focusRequest?.nonce ?? 0;
     set((state) => ({
       selectedElementId: id,
       inspectorOpen: true,
-      inspectorTab: 'inspect',
+      inspectorTab: state.inspectorTab === 'scripture' ? 'scripture' : 'inspect',
       viewMode: state.viewMode === 'walk' ? 'orbit' : state.viewMode,
       tourCameraFollow: state.tourActive ? false : state.tourCameraFollow,
       focusRequest: {
@@ -178,6 +205,9 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
         offset: spec.cameraOffset,
         nonce: prevNonce + 1,
       },
+      ...(anchor
+        ? { scriptureChapter: anchor.chapter, activeVerseKey: anchor.primaryVerseKey }
+        : {}),
     }));
   },
   setHoveredElement: (hoveredElementId) => set({ hoveredElementId }),
@@ -190,6 +220,57 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
   setSunTime: (sunTime) => set({ sunTime }),
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
   setInspectorTab: (inspectorTab) => set({ inspectorTab }),
+  setScriptureChapter: (scriptureChapter) =>
+    set((state) => {
+      const parsed = state.activeVerseKey ? parseVerseKey(state.activeVerseKey) : null;
+      const keepActive = parsed !== null && parsed.chapter === scriptureChapter;
+      return {
+        scriptureChapter,
+        activeVerseKey: keepActive ? state.activeVerseKey : makeVerseKey(scriptureChapter, 1),
+      };
+    }),
+  setActiveVerseKey: (activeVerseKey) =>
+    set((state) => {
+      if (!activeVerseKey) return { activeVerseKey: null };
+      const parsed = parseVerseKey(activeVerseKey);
+      if (!parsed) return state;
+      return {
+        activeVerseKey,
+        scriptureChapter: parsed.chapter,
+      };
+    }),
+  setScriptureTranslation: (scriptureTranslation) => set({ scriptureTranslation }),
+  focusVerseInScene: (chapter, verse) => {
+    const resolved = resolveVerseToElements(chapter, verse);
+    const spec = resolved.primaryElementId ? getElementById(resolved.primaryElementId) : undefined;
+    const prevNonce = get().focusRequest?.nonce ?? 0;
+    set((state) => ({
+      scriptureChapter: chapter,
+      activeVerseKey: resolved.key,
+      ...(spec
+        ? {
+            selectedElementId: spec.id,
+            viewMode: state.viewMode === 'walk' ? 'orbit' : state.viewMode,
+            tourCameraFollow: state.tourActive ? false : state.tourCameraFollow,
+            focusRequest: {
+              target: spec.cameraTarget,
+              offset: spec.cameraOffset,
+              nonce: prevNonce + 1,
+            },
+          }
+        : {}),
+    }));
+  },
+  openScriptureForElement: (elementId) => {
+    const anchor = resolveElementToScripture(elementId);
+    if (!anchor) return;
+    set({
+      inspectorOpen: true,
+      inspectorTab: 'scripture',
+      scriptureChapter: anchor.chapter,
+      activeVerseKey: anchor.primaryVerseKey,
+    });
+  },
   requestExportGlb: () =>
     set((state) => ({
       exportRequestCounter: state.exportRequestCounter + 1,
