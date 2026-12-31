@@ -5,7 +5,7 @@
   "pushRemote": "origin",
   "pushDaily": true,
   "totalDays": 25,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "tracks": {
     "A": "Research, Modularization & Rendering Hygiene (Days 01–05)",
     "B": "Chapter-by-Chapter Bible Script Engine (Days 06–10)",
@@ -180,13 +180,14 @@
       "day": 10,
       "track": "B",
       "title": "Chapter 40–48 Walkthrough Sync & Sequential Chapter Bookmarks",
-      "status": "pending",
-      "date": null,
+      "status": "completed",
+      "date": "2026-12-31",
       "executionTier": "hosted-subagent",
       "primaryFiles": [
         "src/tour/chapterBookmarks.ts",
         "src/ui/TourDock.tsx",
         "src/tour/useTourController.ts",
+        "src/store/useTempleStore.ts",
         "src/tour/__tests__/tourStops.test.ts"
       ],
       "verificationGate": "npm run verify + Ch 40–48 bookmark validation"

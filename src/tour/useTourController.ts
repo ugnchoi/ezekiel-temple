@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AmbientSoundEngine } from '../audio/ambientSound';
 import { NarrationEngine } from '../audio/narrationEngine';
 import { useTempleStore } from '../store/useTempleStore';
+import { getActiveVerseForTourProgress } from './chapterBookmarks';
 import { TOUR_STOPS } from './tourStops';
 
 /**
@@ -91,8 +92,16 @@ export function useTourController(): void {
           rate: tourRate,
           voiceURI: tourVoiceURI,
           muted: tourVoiceMuted,
-          onProgress: (fraction) => {
-            useTempleStore.getState().setTourProgress(fraction);
+          onProgress: (fraction, sentenceIndex) => {
+            const store = useTempleStore.getState();
+            store.setTourProgress(fraction);
+            if (sentenceIndex !== store.tourSentenceIndex) {
+              store.setTourSentenceIndex(sentenceIndex);
+            }
+            const nextVerseKey = getActiveVerseForTourProgress(stop.id, fraction);
+            if (nextVerseKey !== store.activeVerseKey) {
+              store.setActiveVerseKey(nextVerseKey);
+            }
           },
           onEnd: () => {
             const state = useTempleStore.getState();

@@ -6,15 +6,26 @@ import {
   Pause,
   Play,
   Repeat,
+  ScrollText,
   Volume2,
   VolumeX,
   Wind,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getAvailableVoices } from '../audio/narrationEngine';
+import { makeVerseKey, TRANSLATION_CATALOG } from '../bible/chapterIndex';
+import {
+  listImportedPrivateTranslations,
+  loadPrivateScripture,
+  type PrivateTranslationId,
+} from '../bible/privateStore';
+import { loadPublicScripture } from '../bible/publicScripture';
+import type { CompleteScriptureDataset } from '../bible/types';
+import { resolveActiveTranslation } from '../bible/verseLookup';
 import { useTempleStore } from '../store/useTempleStore';
-import { TOUR_STOPS } from '../tour/tourStops';
+import { CHAPTER_BOOKMARKS, getScriptureSpanForTourStop } from '../tour/chapterBookmarks';
+import { splitIntoSentences, TOUR_STOPS } from '../tour/tourStops';
 
 const PLAYBACK_RATES = [0.85, 1.0, 1.15, 1.25] as const;
 
@@ -23,7 +34,11 @@ export function TourDock() {
   const tourActive = useTempleStore((s) => s.tourActive);
   const tourPlaying = useTempleStore((s) => s.tourPlaying);
   const tourStopIndex = useTempleStore((s) => s.tourStopIndex);
+  const tourSentenceIndex = useTempleStore((s) => s.tourSentenceIndex);
   const tourProgress = useTempleStore((s) => s.tourProgress);
+  const scriptureChapter = useTempleStore((s) => s.scriptureChapter);
+  const activeVerseKey = useTempleStore((s) => s.activeVerseKey);
+  const scriptureTranslation = useTempleStore((s) => s.scriptureTranslation);
   const tourCameraFollow = useTempleStore((s) => s.tourCameraFollow);
   const tourVoiceMuted = useTempleStore((s) => s.tourVoiceMuted);
   const tourAmbientMuted = useTempleStore((s) => s.tourAmbientMuted);
@@ -37,6 +52,9 @@ export function TourDock() {
   const goToTourStop = useTempleStore((s) => s.goToTourStop);
   const nextTourStop = useTempleStore((s) => s.nextTourStop);
   const prevTourStop = useTempleStore((s) => s.prevTourStop);
+  const jumpToChapterBookmark = useTempleStore((s) => s.jumpToChapterBookmark);
+  const setInspectorOpen = useTempleStore((s) => s.setInspectorOpen);
+  const setInspectorTab = useTempleStore((s) => s.setInspectorTab);
   const setTourCameraFollow = useTempleStore((s) => s.setTourCameraFollow);
   const setTourVoiceMuted = useTempleStore((s) => s.setTourVoiceMuted);
   const setTourAmbientMuted = useTempleStore((s) => s.setTourAmbientMuted);
@@ -46,6 +64,10 @@ export function TourDock() {
   const setTourCaptionsOpen = useTempleStore((s) => s.setTourCaptionsOpen);
 
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [importedPrivate, setImportedPrivate] = useState<PrivateTranslationId[]>([]);
+  const [scriptureDataset, setScriptureDataset] = useState<CompleteScriptureDataset | null>(null);
+
+  const activeTranslation = resolveActiveTranslation(scriptureTranslation, lang, importedPrivate);
 
   useEffect(() => {
     const refresh = () => setVoices(getAvailableVoices(lang));
@@ -57,10 +79,56 @@ export function TourDock() {
     return undefined;
   }, [lang]);
 
-  if (!tourActive) return null;
+  useEffect(() => {
+    if (!tourActive) return;
+    let active = true;
+    listImportedPrivateTranslations()
+      .then((list) => {
+        if (active) setImportedPrivate(list);
+      })
+      .catch(() => {
+        if (active) setImportedPrivate([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [tourActive]);
+
+  useEffect(() => {
+    if (!tourActive || !tourCaptionsOpen) return;
+    let active = true;
+    const promise =
+      activeTranslation === 'web' || activeTranslation === 'krv'
+        ? loadPublicScripture(activeTranslation)
+        : loadPrivateScripture(activeTranslation).then((record) => record?.dataset ?? null);
+
+    promise
+      .then((loaded) => {
+        if (active) setScriptureDataset(loaded);
+      })
+      .catch(() => {
+        if (active) setScriptureDataset(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [tourActive, tourCaptionsOpen, activeTranslation]);
 
   const stop = TOUR_STOPS[tourStopIndex] ?? TOUR_STOPS[0];
-  if (!stop) return null;
+  const sentences = useMemo(
+    () => (stop ? splitIntoSentences(stop.narration[lang]) : []),
+    [stop, lang],
+  );
+
+  if (!tourActive || !stop) return null;
+
+  const stopSpan = getScriptureSpanForTourStop(stop.id);
+  const fallbackVerseKey = makeVerseKey(stopSpan.chapter, stopSpan.startVerse);
+  const captionVerseKey =
+    activeVerseKey && scriptureDataset?.verses[activeVerseKey] ? activeVerseKey : fallbackVerseKey;
+  const captionVerseText = scriptureDataset?.verses[captionVerseKey] ?? null;
+  const translationBadge = TRANSLATION_CATALOG[activeTranslation].badge;
 
   const cycleRate = () => {
     const idx = PLAYBACK_RATES.indexOf(tourRate as (typeof PLAYBACK_RATES)[number]);
@@ -90,6 +158,17 @@ export function TourDock() {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setInspectorOpen(true);
+              setInspectorTab('scripture');
+            }}
+            className="flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[#111418] px-2 py-1 text-[11px] font-medium text-[#d6d0c4] transition-colors hover:border-[#c89d54]/50 hover:text-[#f7d58b]"
+          >
+            <ScrollText className="h-3.5 w-3.5" />
+            <span>{lang === 'ko' ? '성경 보기' : 'Scripture'}</span>
+          </button>
           {!tourCameraFollow && (
             <button
               type="button"
@@ -112,11 +191,55 @@ export function TourDock() {
         </div>
       </div>
 
-      {/* Synchronized Narration Captions */}
+      {/* Chapter 40–48 Quick-Jump Bar */}
+      <div className="mt-2 flex items-center gap-1 overflow-x-auto">
+        {CHAPTER_BOOKMARKS.map((bookmark) => {
+          const isActive = bookmark.chapter === scriptureChapter;
+          return (
+            <button
+              key={bookmark.chapter}
+              type="button"
+              onClick={() => jumpToChapterBookmark(bookmark.chapter)}
+              title={`${bookmark.label[lang]} — ${bookmark.title[lang]}`}
+              aria-label={`${bookmark.label[lang]} — ${bookmark.title[lang]}`}
+              className={`font-mono-tabular shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                isActive
+                  ? 'border-[#c89d54]/60 bg-[#c89d54]/22 text-[#f7d58b]'
+                  : 'border-[var(--border-hairline)] bg-[#111418]/70 text-[#a8a298] hover:text-[#f0ebe1]'
+              }`}
+            >
+              {bookmark.chapter}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Synchronized Narration & Live Scripture Captions */}
       {tourCaptionsOpen && (
-        <p className="mt-2.5 rounded border border-[var(--border-hairline)] bg-[#111418]/75 px-3 py-2 text-[13px] leading-relaxed text-[#e8e2d7]">
-          {stop.narration[lang]}
-        </p>
+        <div className="mt-2 space-y-2 rounded border border-[var(--border-hairline)] bg-[#111418]/75 px-3 py-2">
+          <p className="text-[13px] leading-relaxed text-[#d6d0c4]">
+            {sentences.map((sentence, idx) => (
+              <span
+                key={`${stop.id}-${sentence}`}
+                className={
+                  idx === tourSentenceIndex ? 'text-[#f7d58b] transition-colors' : 'text-[#c9c3b8]'
+                }
+              >
+                {sentence}
+                {idx < sentences.length - 1 ? ' ' : ''}
+              </span>
+            ))}
+          </p>
+          {captionVerseText && (
+            <div className="border-t border-[var(--border-hairline)] pt-1.5 text-[11px] leading-relaxed text-[#dfd9cc]">
+              <span className="font-mono-tabular mr-1.5 rounded border border-[#c89d54]/40 bg-[#c89d54]/12 px-1 py-0.5 text-[10px] font-medium text-[#f7d58b]">
+                {lang === 'ko' ? `겔 ${captionVerseKey}` : `Ezek ${captionVerseKey}`}
+              </span>
+              <span className="mr-1.5 text-[10px] text-[#a8a298]">{translationBadge}</span>
+              <span>{captionVerseText}</span>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Progress Bar & 12 Chapter Scrubber Dots */}

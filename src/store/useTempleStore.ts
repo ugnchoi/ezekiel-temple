@@ -11,6 +11,7 @@ import type {
   Language,
   ViewMode,
 } from '../spec/types';
+import { getChapterBookmark, getScriptureSpanForTourStop } from '../tour/chapterBookmarks';
 import { TOUR_STOPS, type TourStop } from '../tour/tourStops';
 
 export type InspectorTab = 'inspect' | 'scripture' | 'zones' | 'params';
@@ -71,6 +72,7 @@ interface TempleStoreState {
   tourActive: boolean;
   tourPlaying: boolean;
   tourStopIndex: number;
+  tourSentenceIndex: number;
   tourProgress: number;
   tourCameraFollow: boolean;
   tourVoiceMuted: boolean;
@@ -115,7 +117,9 @@ interface TempleStoreState {
   goToTourStop: (index: number) => void;
   nextTourStop: () => void;
   prevTourStop: () => void;
+  setTourSentenceIndex: (index: number) => void;
   setTourProgress: (progress: number) => void;
+  jumpToChapterBookmark: (chapter: EzekielChapter) => void;
   setTourCameraFollow: (follow: boolean) => void;
   setTourVoiceMuted: (muted: boolean) => void;
   setTourAmbientMuted: (muted: boolean) => void;
@@ -153,6 +157,7 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
   tourActive: false,
   tourPlaying: false,
   tourStopIndex: 0,
+  tourSentenceIndex: 0,
   tourProgress: 0,
   tourCameraFollow: true,
   tourVoiceMuted: false,
@@ -305,18 +310,22 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
     };
 
     const directives = directivesForStop(stop, snapshot.cutawayHeightCubits);
+    const span = getScriptureSpanForTourStop(stop.id);
 
     set({
       preTourSnapshot: snapshot,
       tourActive: true,
       tourPlaying: true,
       tourStopIndex: clamped,
+      tourSentenceIndex: 0,
       tourProgress: 0,
       tourCameraFollow: true,
       viewMode: 'orbit',
       selectedElementId: stop.elementId,
       inspectorOpen: true,
-      inspectorTab: 'inspect',
+      inspectorTab: state.inspectorTab === 'scripture' ? 'scripture' : 'inspect',
+      scriptureChapter: span.chapter,
+      activeVerseKey: makeVerseKey(span.chapter, span.startVerse),
       ...directives,
       ...(stop.sceneDirectives?.sunTime !== undefined
         ? { sunTime: stop.sceneDirectives.sunTime }
@@ -329,6 +338,7 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
     set({
       tourActive: false,
       tourPlaying: false,
+      tourSentenceIndex: 0,
       tourProgress: 0,
       tourCameraFollow: true,
       preTourSnapshot: null,
@@ -346,15 +356,19 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
 
     const baseCutaway = state.preTourSnapshot?.cutawayHeightCubits ?? 14;
     const directives = directivesForStop(stop, baseCutaway);
+    const span = getScriptureSpanForTourStop(stop.id);
 
     set({
       tourStopIndex: clamped,
+      tourSentenceIndex: 0,
       tourProgress: 0,
       tourCameraFollow: true,
       viewMode: 'orbit',
       selectedElementId: stop.elementId,
       inspectorOpen: true,
-      inspectorTab: 'inspect',
+      inspectorTab: state.inspectorTab === 'scripture' ? 'scripture' : 'inspect',
+      scriptureChapter: span.chapter,
+      activeVerseKey: makeVerseKey(span.chapter, span.startVerse),
       ...directives,
       ...(stop.sceneDirectives?.sunTime !== undefined
         ? { sunTime: stop.sceneDirectives.sunTime }
@@ -376,7 +390,42 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
     }
   },
 
+  setTourSentenceIndex: (tourSentenceIndex) => set({ tourSentenceIndex }),
   setTourProgress: (tourProgress) => set({ tourProgress }),
+
+  jumpToChapterBookmark: (chapter) => {
+    const bookmark = getChapterBookmark(chapter);
+    const state = get();
+    if (state.tourActive) {
+      state.goToTourStop(bookmark.tourStopIndex);
+      set({
+        scriptureChapter: bookmark.chapter,
+        activeVerseKey: bookmark.anchorVerseKey,
+        selectedElementId: bookmark.elementId,
+      });
+      return;
+    }
+
+    const spec = getElementById(bookmark.elementId);
+    const prevNonce = state.focusRequest?.nonce ?? 0;
+    set({
+      inspectorOpen: true,
+      inspectorTab: 'scripture',
+      scriptureChapter: bookmark.chapter,
+      activeVerseKey: bookmark.anchorVerseKey,
+      ...(spec
+        ? {
+            selectedElementId: spec.id,
+            viewMode: state.viewMode === 'walk' ? 'orbit' : state.viewMode,
+            focusRequest: {
+              target: spec.cameraTarget,
+              offset: spec.cameraOffset,
+              nonce: prevNonce + 1,
+            },
+          }
+        : {}),
+    });
+  },
 
   setTourCameraFollow: (follow) =>
     set((state) => ({
