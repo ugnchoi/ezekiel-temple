@@ -23,6 +23,7 @@ export function buildElementUserData(elementId: string, extra?: Record<string, u
 
 export function useElementInteraction(elementId: string) {
   const selectedId = useTempleStore((s) => s.selectedElementId);
+  const highlightedIds = useTempleStore((s) => s.highlightedElementIds);
   const hoveredId = useTempleStore((s) => s.hoveredElementId);
   const viewMode = useTempleStore((s) => s.viewMode);
   const selectElement = useTempleStore((s) => s.selectElement);
@@ -30,6 +31,8 @@ export function useElementInteraction(elementId: string) {
   const showEdges = useTempleStore((s) => s.showEdges);
 
   const isSelected = selectedId === elementId;
+  const isMultiHighlighted = highlightedIds.includes(elementId);
+  const isHighlighted = isSelected || isMultiHighlighted;
   const isHovered = hoveredId === elementId;
 
   const handlers = {
@@ -55,10 +58,12 @@ export function useElementInteraction(elementId: string) {
   };
 
   const pickMaterial = (base: typeof TEMPLE_MATERIALS.limestone) =>
-    isSelected ? TEMPLE_MATERIALS.highlightOverlay : base;
+    isHighlighted ? TEMPLE_MATERIALS.highlightOverlay : base;
 
   return {
     isSelected,
+    isMultiHighlighted,
+    isHighlighted,
     isHovered,
     showEdges,
     handlers,

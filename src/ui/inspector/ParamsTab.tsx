@@ -20,6 +20,7 @@ const ENCLOSURE_MODES: ReadonlyArray<{ id: EnclosureMode; en: string; ko: string
 const DISPLAY_UNITS: ReadonlyArray<{ id: DisplayUnit; en: string; ko: string }> = [
   { id: 'cubits', en: 'Cubits', ko: '규빗' },
   { id: 'reeds', en: 'Reeds', ko: '척' },
+  { id: 'handbreadths', en: 'Handbr.', ko: '손바닥' },
   { id: 'meters', en: 'Meters', ko: '미터' },
   { id: 'feet', en: 'Feet', ko: '피트' },
 ];
@@ -110,7 +111,7 @@ export function ParamsTab() {
 
       {/* Display Unit */}
       <FieldGroup label={lang === 'ko' ? '치수 표시 단위' : 'Display Unit'}>
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {DISPLAY_UNITS.map((u) => (
             <button
               key={u.id}

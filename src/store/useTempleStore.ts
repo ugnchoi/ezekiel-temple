@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { makeVerseKey, parseVerseKey } from '../bible/chapterIndex';
 import type { EzekielChapter, TranslationId, VerseKey } from '../bible/types';
 import { resolveElementToScripture, resolveVerseToElements } from '../bible/verseLookup';
+import { getSacredNumberById } from '../spec/sacredNumbers';
 import { getElementById } from '../spec/templeSpec';
 import type {
   CubitStandardId,
@@ -14,7 +15,7 @@ import type {
 import { getChapterBookmark, getScriptureSpanForTourStop } from '../tour/chapterBookmarks';
 import { TOUR_STOPS, type TourStop } from '../tour/tourStops';
 
-export type InspectorTab = 'inspect' | 'scripture' | 'zones' | 'params';
+export type InspectorTab = 'inspect' | 'scripture' | 'numbers' | 'zones' | 'params';
 
 export interface FocusRequest {
   target: [number, number, number];
@@ -51,6 +52,8 @@ interface TempleStoreState {
   displayUnit: DisplayUnit;
   viewMode: ViewMode;
   selectedElementId: string | null;
+  highlightedElementIds: string[];
+  activeSacredNumberId: string | null;
   hoveredElementId: string | null;
   cutawayEnabled: boolean;
   cutawayHeightCubits: number;
@@ -91,6 +94,9 @@ interface TempleStoreState {
   setViewMode: (mode: ViewMode) => void;
   selectElement: (id: string | null) => void;
   selectAndFocus: (id: string) => void;
+  setHighlightedElements: (ids: string[]) => void;
+  clearHighlightedElements: () => void;
+  focusSacredNumber: (id: string) => void;
   setHoveredElement: (id: string | null) => void;
   setCutawayEnabled: (enabled: boolean) => void;
   setCutawayHeightCubits: (cubits: number) => void;
@@ -137,6 +143,8 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
   displayUnit: 'cubits',
   viewMode: 'orbit',
   selectedElementId: null,
+  highlightedElementIds: [],
+  activeSacredNumberId: null,
   hoveredElementId: null,
   cutawayEnabled: false,
   cutawayHeightCubits: 14,
@@ -183,6 +191,8 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
       const anchor = selectedElementId ? resolveElementToScripture(selectedElementId) : null;
       return {
         selectedElementId,
+        highlightedElementIds: [],
+        activeSacredNumberId: null,
         inspectorOpen: selectedElementId ? true : state.inspectorOpen,
         inspectorTab: selectedElementId
           ? state.inspectorTab === 'scripture'
@@ -201,6 +211,8 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
     const prevNonce = get().focusRequest?.nonce ?? 0;
     set((state) => ({
       selectedElementId: id,
+      highlightedElementIds: [],
+      activeSacredNumberId: null,
       inspectorOpen: true,
       inspectorTab: state.inspectorTab === 'scripture' ? 'scripture' : 'inspect',
       viewMode: state.viewMode === 'walk' ? 'orbit' : state.viewMode,
@@ -213,6 +225,27 @@ export const useTempleStore = create<TempleStoreState>((set, get) => ({
       ...(anchor
         ? { scriptureChapter: anchor.chapter, activeVerseKey: anchor.primaryVerseKey }
         : {}),
+    }));
+  },
+  setHighlightedElements: (highlightedElementIds) => set({ highlightedElementIds }),
+  clearHighlightedElements: () => set({ highlightedElementIds: [], activeSacredNumberId: null }),
+  focusSacredNumber: (id) => {
+    const entry = getSacredNumberById(id);
+    if (!entry) return;
+    const prevNonce = get().focusRequest?.nonce ?? 0;
+    set((state) => ({
+      activeSacredNumberId: entry.id,
+      highlightedElementIds: [...entry.elementIds],
+      selectedElementId: entry.elementIds[0] ?? null,
+      scriptureChapter: entry.chapter,
+      activeVerseKey: entry.anchorVerseKey,
+      viewMode: state.viewMode === 'walk' ? 'orbit' : state.viewMode,
+      tourCameraFollow: state.tourActive ? false : state.tourCameraFollow,
+      focusRequest: {
+        target: entry.cameraTarget,
+        offset: entry.cameraOffset,
+        nonce: prevNonce + 1,
+      },
     }));
   },
   setHoveredElement: (hoveredElementId) => set({ hoveredElementId }),

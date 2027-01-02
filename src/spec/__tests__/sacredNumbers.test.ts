@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { parseVerseKey } from '../../bible/chapterIndex';
+import { useTempleStore } from '../../store/useTempleStore';
 import {
   ALTAR_TIERS,
   COMPLEX_SIZE,
@@ -26,6 +27,20 @@ import { SANCTUARY_SPEC } from '../sanctuary';
 import { TEMPLE_ELEMENTS } from '../templeSpec';
 
 describe('sacredNumbers catalog', () => {
+  afterEach(() => {
+    useTempleStore.setState({
+      selectedElementId: null,
+      highlightedElementIds: [],
+      activeSacredNumberId: null,
+      scriptureChapter: 40,
+      activeVerseKey: '40:1',
+      focusRequest: null,
+      viewMode: 'orbit',
+      inspectorTab: 'zones',
+      tourActive: false,
+      tourCameraFollow: true,
+    });
+  });
   it('defines 20 unique entries spanning all 4 categories with bilingual metadata', () => {
     expect(SACRED_NUMBERS).toHaveLength(20);
     const ids = new Set(SACRED_NUMBERS.map((e) => e.id));
@@ -108,5 +123,28 @@ describe('sacredNumbers catalog', () => {
       'sacred-oblation-25000',
       'new-city-4500-12-gates',
     ]);
+  });
+
+  it('spotlights multi-zone sacred numbers and clears highlights on single selection', () => {
+    useTempleStore.getState().focusSacredNumber('gatehouse-50x25');
+    let state = useTempleStore.getState();
+    expect(state.activeSacredNumberId).toBe('gatehouse-50x25');
+    expect(state.highlightedElementIds).toHaveLength(6);
+    expect(state.selectedElementId).toBe('gate-outer-east');
+    expect(state.scriptureChapter).toBe(40);
+    expect(state.activeVerseKey).toBe('40:15');
+    expect(state.focusRequest?.nonce).toBe(1);
+
+    useTempleStore.getState().clearHighlightedElements();
+    state = useTempleStore.getState();
+    expect(state.highlightedElementIds).toEqual([]);
+    expect(state.activeSacredNumberId).toBeNull();
+
+    useTempleStore.getState().focusSacredNumber('sanctuary-100x50');
+    expect(useTempleStore.getState().highlightedElementIds).toHaveLength(3);
+    useTempleStore.getState().selectElement('altar-burnt-offering');
+    state = useTempleStore.getState();
+    expect(state.highlightedElementIds).toEqual([]);
+    expect(state.activeSacredNumberId).toBeNull();
   });
 });

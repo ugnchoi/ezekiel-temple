@@ -71,12 +71,16 @@ export const CUBIT_STANDARDS: Record<CubitStandardId, CubitStandardInfo> = {
   },
 };
 
+export const HANDBREADTHS_PER_LONG_CUBIT = 7;
+
 export function cubitsToUnit(cubits: number, unit: DisplayUnit, cubitMeters: number): number {
   switch (unit) {
     case 'cubits':
       return cubits;
     case 'reeds':
       return cubits / 6;
+    case 'handbreadths':
+      return cubits * HANDBREADTHS_PER_LONG_CUBIT;
     case 'meters':
       return cubits * cubitMeters;
     case 'feet':
@@ -90,11 +94,32 @@ export function unitSuffix(unit: DisplayUnit, lang: Language): string {
       return lang === 'ko' ? '규빗' : 'c';
     case 'reeds':
       return lang === 'ko' ? '척(갈대)' : 'rd';
+    case 'handbreadths':
+      return lang === 'ko' ? '손바닥' : 'hb';
     case 'meters':
       return 'm';
     case 'feet':
       return 'ft';
   }
+}
+
+const ALL_DISPLAY_UNITS: readonly DisplayUnit[] = [
+  'cubits',
+  'reeds',
+  'handbreadths',
+  'meters',
+  'feet',
+];
+
+export function formatAllUnitConversions(
+  cubits: number,
+  cubitMeters: number,
+  lang: Language,
+): ReadonlyArray<{ unit: DisplayUnit; formatted: string }> {
+  return ALL_DISPLAY_UNITS.map((unit) => ({
+    unit,
+    formatted: formatDimension(cubits, unit, cubitMeters, lang),
+  }));
 }
 
 export function formatDimension(

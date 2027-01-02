@@ -13,7 +13,7 @@ export type EnclosureMode = 'lxx-500-cubits' | 'dual-scale-500-reeds';
 
 export type HeightPresetId = 'solomonic' | 'monumental';
 
-export type DisplayUnit = 'cubits' | 'reeds' | 'meters' | 'feet';
+export type DisplayUnit = 'cubits' | 'reeds' | 'meters' | 'feet' | 'handbreadths';
 
 export type ViewMode = 'orbit' | 'plan' | 'elevation-east' | 'elevation-south' | 'walk';
 

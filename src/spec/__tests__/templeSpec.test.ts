@@ -22,9 +22,12 @@ import type { Bounds2D } from '../types';
 import {
   CUBIT_STANDARDS,
   cubitsToUnit,
+  formatAllUnitConversions,
   formatDimension,
   formatDualScaleReedLabel,
+  HANDBREADTHS_PER_LONG_CUBIT,
   resolveElementHeight,
+  unitSuffix,
 } from '../units';
 
 function overlaps(a: Bounds2D, b: Bounds2D): boolean {
@@ -211,5 +214,28 @@ describe('Ezekiel 40–48 parametric specification', () => {
     expect(formatDualScaleReedLabel('reeds', royalMeters, 'en')).toBe('500 rd');
     expect(formatDualScaleReedLabel('reeds', royalMeters, 'ko')).toBe('500 척(갈대)');
     expect(formatDualScaleReedLabel('meters', royalMeters, 'en')).toBe('1575 m · 500 rd');
+  });
+
+  it('converts cubits to handbreadths and formats all five unit conversions', () => {
+    const royalMeters = CUBIT_STANDARDS['royal-52.5'].meters;
+    expect(HANDBREADTHS_PER_LONG_CUBIT).toBe(7);
+    expect(cubitsToUnit(1, 'handbreadths', royalMeters)).toBe(7);
+    expect(cubitsToUnit(6, 'handbreadths', royalMeters)).toBe(42);
+    expect(unitSuffix('handbreadths', 'en')).toBe('hb');
+    expect(unitSuffix('handbreadths', 'ko')).toBe('손바닥');
+    expect(formatDimension(6, 'handbreadths', royalMeters, 'en')).toBe('42 hb');
+    expect(formatDimension(6, 'handbreadths', royalMeters, 'ko')).toBe('42 손바닥');
+
+    const all = formatAllUnitConversions(6, royalMeters, 'en');
+    expect(all.map((entry) => entry.unit)).toEqual([
+      'cubits',
+      'reeds',
+      'handbreadths',
+      'meters',
+      'feet',
+    ]);
+    expect(all[0]?.formatted).toBe('6 c');
+    expect(all[1]?.formatted).toBe('1 rd');
+    expect(all[2]?.formatted).toBe('42 hb');
   });
 });
